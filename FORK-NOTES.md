@@ -1,9 +1,10 @@
 # Fork notes — yabdi/yahoo-mail-mcp-server
 
 Fork of [`jtokib/yahoo-mail-mcp-server`](https://github.com/jtokib/yahoo-mail-mcp-server).
-Upstream is effectively dormant: last push **2026-03-28**, with a dozen PRs
-open since February. This fork therefore carries upstream fixes directly,
-after verifying them, instead of waiting for merges.
+Upstream is mostly dormant: it went quiet after **2026-03-28** and then
+merged a single LICENSE PR on **2026-12-08**; a dozen fixes have been open
+since February. This fork therefore carries upstream fixes directly, after
+verifying them, instead of waiting for merges.
 
 Used in two places:
 
@@ -17,7 +18,7 @@ Used in two places:
 | PR | What | Why adopted | Verified |
 |----|------|-------------|----------|
 | [#20](https://github.com/jtokib/yahoo-mail-mcp-server/pull/20) (aniansh19019) | `size: true` so `size` is real, not 0; UID batch fetch passes an array (a comma-joined string made node-imap `parseInt` the first UID only); raw `Buffer` + `simpleParser` (charset, empty bodies); async parse awaited before formatting; UTF-8 header decode; `offset >= total` returns an empty page instead of the first message; `BEFORE` advanced one day so `dateFrom`/`dateTo` is inclusive on both ends | Real data bugs on every read path | Live on `yabdi@yahoo.com`: sizes non-zero (47039/5587/45684), body present, same-day search returns 10, offset 20000 returns `emails: []` |
-| [#22](https://github.com/jtokib/yahoo-mail-mcp-server/pull/22) (yabdi) | MIT `LICENSE` (package.json declared MIT, no file) | Trivial, correct | — |
+| [#22](https://github.com/jtokib/yahoo-mail-mcp-server/pull/22) (yabdi) | MIT `LICENSE` (package.json declared MIT, no file) | Trivial, correct | — (merged upstream 2026-12-08) |
 | [#11](https://github.com/jtokib/yahoo-mail-mcp-server/pull/11) (c-andrew-pfeiffer) | `dotenv.config({ quiet: true })` — v17 prints its banner to **stdout**, which is the JSON-RPC channel in stdio mode | Without it a line-delimited JSON client rejects the first line | No banner with or without injected creds; handshake clean |
 
 The #11 idea is applied with an explicit `path` to this file's directory
@@ -37,6 +38,18 @@ guard (`662d564`) for per-user children.
 - **#16** (Node 20) and the dependabot PRs (#3–#10) — superseded: the fork is
   on Node 22+/24 and its lockfile audits clean.
 
+## Upstream, still open
+
+Reviewed 2026-12-08; neither is adopted.
+
+- **#27** (`feat(mail): add tools for sending and saving drafts`, hannojg) —
+  SMTP send + `create_draft`. Out of scope for the same reason as #19:
+  sending stays in `yahoo_send.py` / SMTP.
+- **#28** (`fix(mail): wait for MIME parsing before returning emails`, hannojg)
+  — the race is already fixed here: `readEmails` collects parse promises and
+  awaits them before formatting (`server.js`, `await Promise.all(parsing)`).
+  Its one useful detail — naming the UID in the parse-error log — is applied.
+
 ## Local-only changes
 
 - `fix(env)`: skip `.env` entirely when `YAHOO_EMAIL` + `YAHOO_APP_PASSWORD`
@@ -52,7 +65,9 @@ guard (`662d564`) for per-user children.
 
 - **#21** (lockfile) — **closed 2026-11-12** as superseded by #24, which brings
   the SDK to 1.32.2; #21 pinned 1.30.0, no longer clearing current advisories.
-- **#22** (LICENSE) — still open; the file is already here.
+- **#22** (LICENSE) — **merged 2026-12-08**; the fork already carried an
+  identical file, so no sync was needed. Upstream confirmed the
+  `Copyright (c) 2025 Toki B` line is the notice downstream users must retain.
 
 Do not open a new PR for the local-only changes: they exist because Fiirso runs
 one child per user, which is not upstream's deployment model.
