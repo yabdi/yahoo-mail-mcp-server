@@ -43,7 +43,9 @@ path is **dangerous by default** and must never be run without credentials:
 
 `sync-upstream.sh` (weekly cron, or manual) keeps this fork in step with
 upstream `jtokib/yahoo-mail-mcp-server` **without ever merging unvetted
-code**:
+code**. Upstream is still nearly dormant — since 2026-03-28 it has merged only
+the LICENSE PR (#22, 2026-12-08) — but the gate applies to every incoming
+commit regardless:
 
 1. Fast-forwards local `main` to the fork's `origin/main`.
 2. Fetches upstream; exits early when there is nothing new.
