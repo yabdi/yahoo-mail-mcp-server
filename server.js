@@ -1009,7 +1009,7 @@ class YahooMailMCPServer {
                         parsing.push(new Promise((settled) => {
                             simpleParser(Buffer.concat(chunks), (err, parsed) => {
                                 if (err) {
-                                    console.error('Error parsing email:', err);
+                                    console.error(`Error parsing email UID ${attrs?.uid}:`, err);
                                     settled();
                                     return;
                                 }
